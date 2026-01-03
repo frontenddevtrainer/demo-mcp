@@ -1,3 +1,7 @@
+#!/usr/bin/env python3
+"""
+Example agent using the MCP SQLite Employee Database Server with LangChain
+"""
 
 import asyncio
 import os
@@ -13,6 +17,7 @@ load_dotenv()
 
 
 async def create_mcp_tools(server_script_path: str):
+    """Create LangChain tools from an MCP server"""
 
     server_params = StdioServerParameters(
         command="python3",
@@ -25,6 +30,7 @@ async def create_mcp_tools(server_script_path: str):
         async with ClientSession(read, write) as session:
             await session.initialize()
 
+            # List available tools
             result = await session.list_tools()
 
             print(f"Loaded {len(result.tools)} tools from MCP server:")
@@ -54,15 +60,13 @@ async def create_mcp_tools(server_script_path: str):
 
 
 async def main():
-    tools = await create_mcp_tools("/Users/trainer/demo-mcp/server.py")
+    tools = await create_mcp_tools("/Users/trainer/demo-mcp/server_sqllite.py")
 
     llm = ChatOpenAI(model="gpt-4")
     agent = create_react_agent(llm, tools)
 
     queries = [
-        "What is 25 + 17?",
-        "Calculate the square root of 144",
-        "What is 5 factorial?",
+        "How many employees are in the Engineering department?"
     ]
 
     for query in queries:
